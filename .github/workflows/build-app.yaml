@@ -60,6 +60,14 @@ jobs:
           URL: ${{ steps.info.outputs.url }}
         run: |
           set -euo pipefail
+          # helpers/info returns JSON values ("0.3.1", with quotes); decode them
+          # with jq rather than relying on unquoted shell expansion.
+          dec() { jq -r '. // empty' <<< "$1"; }
+          IMAGE="$(dec "${IMAGE}")"
+          VERSION="$(dec "${VERSION}")"
+          NAME="$(dec "${NAME}")"
+          DESCRIPTION="$(dec "${DESCRIPTION}")"
+          URL="$(dec "${URL:-null}")"
           last="${IMAGE##*/}"
           if [[ "${last}" != '{arch}-'* ]]; then
             echo "::error::config.yaml image must be <registry>/{arch}-<name>, got: ${IMAGE}"
@@ -75,7 +83,7 @@ jobs:
             echo "version=${VERSION}"
             echo "name=${NAME}"
             echo "description=${DESCRIPTION}"
-            if [[ -n "${URL}" && "${URL}" != "null" ]]; then
+            if [[ -n "${URL}" ]]; then
               echo "url=${URL}"
             fi
           } >> "$GITHUB_OUTPUT"
