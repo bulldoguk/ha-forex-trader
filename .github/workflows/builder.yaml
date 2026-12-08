@@ -26,6 +26,12 @@ on:
 permissions:
   contents: read
 
+# One run per ref at a time. On main, queue rather than cancel, so two merges
+# can't race each other to publish; on a PR, a new push supersedes the old run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-app:
     name: Build ${{ matrix.app }}
@@ -43,4 +49,3 @@ jobs:
     with:
       app: ${{ matrix.app }}
       publish: ${{ github.event_name != 'pull_request' }}
-    secrets: inherit
