@@ -3,18 +3,15 @@
 Second add-on in this repo, alongside `forex-trader`. Architecture rationale:
 `projects/forex/decisions/0001-pairs-bot-separate-addon-shared-account.md`.
 
-## 1. Build the image (push triggers GitHub Actions → GHCR)
+## 1. Build the image (a merged PR triggers GitHub Actions → GHCR)
 
-```bash
-cd <this repo>            # bulldoguk/ha-forex-trader working copy
-git add forex-pairs/ .github/workflows/build.yaml
-git commit -m "Add forex_pairs add-on: EUR/GBP daily z-reversion (v0.1.0)"
-git push origin main
-```
-
-The matrix workflow rebuilds both add-ons and pushes
-`ghcr.io/bulldoguk/{arch}-addon-forex_pairs:0.1.0`. (The MR image rebuilds too, same
-version — harmless.) Confirm the Actions run is green before continuing.
+The repo is PR-only. Bump `version` in `forex-pairs/config.yaml` on a branch, open a
+PR (the Builder workflow builds both arches without pushing), then merge it. On
+`main` the Builder workflow pushes
+`ghcr.io/bulldoguk/{arch}-addon-forex_pairs:<version>` and `latest`. An add-on
+whose version tag already exists in GHCR is built but not pushed, so a merge that
+doesn't bump the version leaves the published image alone. Confirm the run is
+green before continuing.
 
 ## 2. Install in Home Assistant
 
