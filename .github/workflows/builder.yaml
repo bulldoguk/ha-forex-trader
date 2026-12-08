@@ -1,0 +1,46 @@
+name: Builder
+
+# Builds each add-on with Home Assistant's BuildKit actions (build-app.yaml).
+# Pull requests build both arches without pushing; a push to main publishes.
+# Replaces the retired home-assistant/builder container action (SW-97).
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "forex-trader/**"
+      - "forex-pairs/**"
+      - ".github/workflows/builder.yaml"
+      - ".github/workflows/build-app.yaml"
+  push:
+    branches:
+      - main
+    paths:
+      - "forex-trader/**"
+      - "forex-pairs/**"
+      - ".github/workflows/builder.yaml"
+      - ".github/workflows/build-app.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-app:
+    name: Build ${{ matrix.app }}
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - forex-trader
+          - forex-pairs
+    uses: ./.github/workflows/build-app.yaml
+    with:
+      app: ${{ matrix.app }}
+      publish: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit
