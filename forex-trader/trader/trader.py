@@ -49,6 +49,8 @@ def _sleep_until(dt: datetime):
 # ── Per-instrument handlers ───────────────────────────────────────────────────
 
 def _handle_idle(state: dict, key: str) -> dict:
+    if not config.ENABLED.get(key, True):
+        return state      # switched off: no new entries (open trades are still monitored)
     active = sum(1 for k in config.INSTRUMENTS if state[k]['status'] != 'idle')
     if active >= config.MAX_CONCURRENT_POSITIONS:
         return state
@@ -325,7 +327,7 @@ def run():
     mqtt_publisher.publish_account(acct)
     mqtt_publisher.publish_status(state)
     mqtt_publisher.publish_connection(True, oanda_client.get_health())
-    notifier.startup(list(config.INSTRUMENTS.keys()))
+    notifier.startup([k for k in config.INSTRUMENTS if config.ENABLED.get(k, True)])
 
     while True:
         try:

@@ -134,3 +134,30 @@ def test_closed_position_resets_instrument(broker, idle_state, filled_long):
     state = trader._handle_filled(idle_state, "EURUSD")
     assert state["EURUSD"]["status"] == "idle"
     assert state_mod.load()["EURUSD"]["status"] == "idle"
+
+
+def test_switched_off_instrument_is_not_scanned_or_traded(broker, idle_state, monkeypatch):
+    monkeypatch.setitem(config.ENABLED, "USDCAD", False)
+    scanned = []
+    monkeypatch.setattr(scanner, "latest_signal", lambda key: scanned.append(key))
+    state = trader._handle_idle(idle_state, "USDCAD")
+    assert scanned == []
+    assert not [c for c in broker.calls if c[0] == "place_limit_order"]
+    assert state["USDCAD"]["status"] == "idle"
+
+
+def test_other_instruments_still_trade_when_one_is_off(broker, idle_state, signal, monkeypatch):
+    monkeypatch.setitem(config.ENABLED, "USDCAD", False)
+    state = trader._handle_idle(idle_state, "EURUSD")
+    assert state["EURUSD"]["status"] == "pending"
+
+
+@pytest.mark.parametrize("value, expected", [
+    (None, True), ("true", True), ("TRUE", True), ("", True), ("false", False), (" False ", False),
+])
+def test_instrument_enabled_reads_the_add_on_option(monkeypatch, value, expected):
+    if value is None:
+        monkeypatch.delenv("USDCAD_ENABLED", raising=False)
+    else:
+        monkeypatch.setenv("USDCAD_ENABLED", value)
+    assert config.instrument_enabled("USDCAD") is expected
