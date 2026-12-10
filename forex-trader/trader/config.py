@@ -116,6 +116,17 @@ INSTRUMENTS = {
     # },
 }
 
+# Per-instrument on/off from the add-on options (<key>_ENABLED, exported by run.sh).
+# Until v1.11.3 these options were exported but never read, so switching a pair off
+# did nothing. Off means "no NEW entries": a trade already open on that pair is still
+# monitored and closed by the normal TP / stop / time-stop logic. Anything other than
+# "false" counts as on, so a missing variable keeps today's behaviour.
+def instrument_enabled(key: str) -> bool:
+    return os.environ.get(f'{key}_ENABLED', 'true').strip().lower() != 'false'
+
+
+ENABLED = {k: instrument_enabled(k) for k in INSTRUMENTS}
+
 # ── Position limits ──────────────────────────────────────────────────────────
 # Reduced 2 → 1 on 2026-07-30. On a $1,000 account the 2-position cap was never
 # actually reachable with a GBP pair involved (2 × GBP @10k = $1,339 = 134% of the

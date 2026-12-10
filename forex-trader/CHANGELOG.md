@@ -3,6 +3,12 @@
 Referenced from [[projects/forex/CLAUDE|CLAUDE.md]] (known bugs), [[projects/forex/docs/live_trading_log|live_trading_log.md]]
 (v1.6.9 bug), and [[projects/forex/ha-addon/README|ha-addon/README.md]].
 
+## v1.11.3 (2026-12-10)
+
+### Fixed
+- **The per-pair on/off options now work.** `gbpusd_enabled`, `eurusd_enabled`, `gbpjpy_enabled` and `usdcad_enabled` were exported by `run.sh` but never read, so switching a pair off changed nothing. A pair that is off is no longer scanned and gets no new orders. A trade already open on it is still monitored and closed by the normal TP, stop and time-stop logic. The startup e-mail lists only the pairs that are on. Prompted by the cost-inclusive backtest (vault ADR 0006), which recommends switching USD/CAD off.
+- The `*_units` options are still not read (sizes come from `config.py`, ADR 0003). Unchanged here.
+
 ## v1.11.2 (2026-11-23)
 
 ### Fixed
